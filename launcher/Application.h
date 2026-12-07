@@ -51,6 +51,7 @@
 
 #include "minecraft/auth/MinecraftAccount.h"
 
+class DiscordPresence;
 class LaunchController;
 class LocalPeer;
 class InstanceWindow;
@@ -277,6 +278,9 @@ class Application : public QApplication {
 
     // main window, if any
     MainWindow* m_mainWindow = nullptr;
+
+    // Discord Rich Presence, owned by this object
+    DiscordPresence* m_discordPresence = nullptr;
 
     // log window, if any
     ViewLogWindow* m_viewLogWindow = nullptr;

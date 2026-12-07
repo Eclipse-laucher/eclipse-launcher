@@ -42,6 +42,7 @@
 
 #include "Application.h"
 #include "BuildConfig.h"
+#include "DiscordPresence.h"
 
 #include "DataMigrationTask.h"
 #include "java/JavaInstallList.h"
@@ -793,6 +794,9 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("RecordGameTime", true);
         m_settings->registerSetting("ShowGameTimeWithoutDays", false);
 
+        // Discord
+        m_settings->registerSetting("DiscordRichPresence", true);
+
         // Minecraft mods
         m_settings->registerSetting("ModMetadataDisabled", false);
         m_settings->registerSetting("ModDependenciesDisabled", false);
@@ -1020,6 +1024,15 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_accounts->loadList();
         m_accounts->fillQueue();
         qInfo() << "<> Accounts loaded.";
+    }
+
+    // Discord Rich Presence
+    {
+        m_discordPresence = new DiscordPresence(BuildConfig.DISCORD_CLIENT_ID, this);
+        connect(m_settings->getSetting("DiscordRichPresence").get(), &Setting::SettingChanged, m_discordPresence,
+                [this](const Setting&, const QVariant& value) { m_discordPresence->setEnabled(value.toBool()); });
+        connect(m_accounts.get(), &AccountList::defaultAccountChanged, m_discordPresence, &DiscordPresence::updateActivity);
+        m_discordPresence->setEnabled(m_settings->get("DiscordRichPresence").toBool());
     }
 
     // init the http meta cache
@@ -1585,6 +1598,9 @@ bool Application::launch(MinecraftInstance* instance,
             controller->setParentWidget(m_mainWindow);
         }
         connect(controller, &LaunchController::finished, this, &Application::controllerFinished);
+        if (m_discordPresence) {
+            m_discordPresence->watch(instance);
+        }
         addRunningInstance();
         QMetaObject::invokeMethod(controller, &Task::start, Qt::QueuedConnection);
         return true;

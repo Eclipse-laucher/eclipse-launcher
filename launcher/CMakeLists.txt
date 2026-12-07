@@ -769,6 +769,8 @@ SET(LAUNCHER_SOURCES
     # Application base
     Application.h
     Application.cpp
+    DiscordPresence.h
+    DiscordPresence.cpp
     DataMigrationTask.h
     DataMigrationTask.cpp
     ApplicationMessage.h

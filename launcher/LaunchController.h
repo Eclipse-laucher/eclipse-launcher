@@ -67,6 +67,7 @@ class LaunchController : public Task {
     void setTargetToJoin(MinecraftTarget::Ptr targetToJoin) { m_targetToJoin = std::move(targetToJoin); }
 
     void setAccountToUse(MinecraftAccountPtr accountToUse) { m_accountToUse = std::move(accountToUse); }
+    MinecraftAccountPtr accountToUse() const { return m_accountToUse; }
 
     QString id() const { return m_instance->id(); }
 

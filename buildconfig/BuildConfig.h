@@ -154,6 +154,16 @@ class Config {
     QString MSA_CLIENT_ID;
 
     /**
+     * Discord application used for Rich Presence. Empty turns it off.
+     */
+    QString DISCORD_CLIENT_ID;
+
+    /**
+     * Large Rich Presence image: an art asset key of the Discord application or an https URL.
+     */
+    QString DISCORD_LARGE_IMAGE;
+
+    /**
      * Client API key for CurseForge
      */
     QString FLAME_API_KEY;

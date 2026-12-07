@@ -607,6 +607,7 @@ void AuraSettingsPage::createEssentials()
     addChoice(tr("Close Launcher"), tr("Hide the launcher while the game runs"), "CloseAfterLaunch", tr("On"), tr("Off"));
     addChoice(tr("Mod Dependencies"), tr("Offer required mods when downloading one"), "ModDependenciesDisabled", tr("On"), tr("Off"), true);
     addChoice(tr("Updates"), tr("Look for new versions of the launcher"), "AuraCheckUpdates", tr("On"), tr("Off"));
+    addChoice(tr("Discord"), tr("Show what you are playing on your Discord profile"), "DiscordRichPresence", tr("On"), tr("Off"));
     addButton(tr("Repair Game"), tr("Clears cached metadata, to download it again"), tr("Repair"), m_repair);
     addButton(tr("Third Party Licenses"), tr("Third-party code and components"), tr("Third Party Licenses"), m_licenses);
 }

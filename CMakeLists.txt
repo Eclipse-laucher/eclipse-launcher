@@ -273,6 +273,10 @@ endif()
 # https://docs.microsoft.com/en-us/legal/microsoft-identity-platform/terms-of-use
 set(Launcher_MSA_CLIENT_ID "c36a9fb6-4f2a-41ff-90bd-ae7cc92031eb" CACHE STRING "Client ID you can get from Microsoft Identity Platform when you register an application")
 
+# Application ID from the Discord Developer Portal, for Rich Presence. Leave it empty to build without it.
+set(Launcher_DISCORD_CLIENT_ID "1579547352912494612" CACHE STRING "Application ID from the Discord Developer Portal, used for Rich Presence")
+set(Launcher_DISCORD_LARGE_IMAGE "https://github.com/ECLIPSE-beep/eclipse-launcher-releases/releases/download/discord-assets/eclipse-logo.png" CACHE STRING "Large Rich Presence image: an art asset key of the Discord application or an https URL")
+
 # By using this key in your builds you accept the terms and conditions laid down in
 # https://support.curseforge.com/en/support/solutions/articles/9000207405-curse-forge-3rd-party-api-terms-and-conditions
 # NOTE: CurseForge requires you to change this if you make any kind of derivative work.
