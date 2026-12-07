@@ -176,8 +176,8 @@ include(CTest)
 ##################################### Set Application options #####################################
 
 ######## Set URLs ########
-set(Launcher_NEWS_RSS_URL "https://raw.githubusercontent.com/ECLIPSE-beep/eclipse-launcher-releases/main/news.xml" CACHE STRING "URL to fetch the news feed from.")
-set(Launcher_NEWS_OPEN_URL "https://github.com/ECLIPSE-beep/eclipse-launcher-releases/releases" CACHE STRING "URL that gets opened when the user clicks 'More News'")
+set(Launcher_NEWS_RSS_URL "https://raw.githubusercontent.com/Eclipse-laucher/eclipse-launcher-releases/main/news.xml" CACHE STRING "URL to fetch the news feed from.")
+set(Launcher_NEWS_OPEN_URL "https://github.com/Eclipse-laucher/eclipse-launcher-releases/releases" CACHE STRING "URL that gets opened when the user clicks 'More News'")
 set(Launcher_WIKI_URL "https://prismlauncher.org/wiki/" CACHE STRING "URL that gets opened when the user clicks 'Launcher Help'")
 set(Launcher_HELP_URL "https://prismlauncher.org/wiki/help-pages/%1" CACHE STRING "URL (with arg %1 to be substituted with page-id) that gets opened when the user requests help in a dialog window")
 set(Launcher_LOGIN_CALLBACK_URL "https://prismlauncher.org/successful-login" CACHE STRING "URL that gets opened when the user successfully logins.")
@@ -208,7 +208,7 @@ set(Launcher_META_URL "https://meta.prismlauncher.org/v1/" CACHE STRING "URL to 
 set(Launcher_IMGUR_CLIENT_ID "5b97b0713fba4a3" CACHE STRING "Client ID you can get from Imgur when you register an application")
 
 # Bug tracker URL
-set(Launcher_BUG_TRACKER_URL "https://github.com/ECLIPSE-beep/eclipse-launcher/issues" CACHE STRING "URL for the bug tracker.")
+set(Launcher_BUG_TRACKER_URL "https://github.com/Eclipse-laucher/eclipse-launcher/issues" CACHE STRING "URL for the bug tracker.")
 
 # Translations Platform URL
 set(Launcher_TRANSLATIONS_URL "https://hosted.weblate.org/projects/prismlauncher/launcher/" CACHE STRING "URL for the translations platform.")
@@ -275,7 +275,7 @@ set(Launcher_MSA_CLIENT_ID "c36a9fb6-4f2a-41ff-90bd-ae7cc92031eb" CACHE STRING "
 
 # Application ID from the Discord Developer Portal, for Rich Presence. Leave it empty to build without it.
 set(Launcher_DISCORD_CLIENT_ID "1579547352912494612" CACHE STRING "Application ID from the Discord Developer Portal, used for Rich Presence")
-set(Launcher_DISCORD_LARGE_IMAGE "https://github.com/ECLIPSE-beep/eclipse-launcher-releases/releases/download/discord-assets/eclipse-logo.png" CACHE STRING "Large Rich Presence image: an art asset key of the Discord application or an https URL")
+set(Launcher_DISCORD_LARGE_IMAGE "https://github.com/Eclipse-laucher/eclipse-launcher-releases/releases/download/discord-assets/eclipse-logo.png" CACHE STRING "Large Rich Presence image: an art asset key of the Discord application or an https URL")
 
 # By using this key in your builds you accept the terms and conditions laid down in
 # https://support.curseforge.com/en/support/solutions/articles/9000207405-curse-forge-3rd-party-api-terms-and-conditions

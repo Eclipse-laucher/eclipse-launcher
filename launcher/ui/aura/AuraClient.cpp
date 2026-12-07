@@ -71,6 +71,18 @@ void replaceClientMod(MinecraftInstance* instance, const QString& name, const QB
     QFile::remove(mod.absoluteFilePath());
     qDebug() << "Updated the client mod of" << instance->name() << "to" << versionOf(name).toString();
 }
+
+/// The loader keeps the client in the "eclipse-client" folder of the instance and loads it from there. A copy in
+/// "mods" would load twice, and the old client from the pack has another mod id, so both would run.
+void removeClientsFromMods(MinecraftInstance* instance)
+{
+    QDir mods(instance->modsRoot());
+    for (const auto& file : mods.entryInfoList({ "Eclipse-client-*.jar", "eclipseclient-*.jar" }, QDir::Files)) {
+        if (!file.fileName().startsWith("eclipseclient-loader-") && !QFile::remove(file.absoluteFilePath())) {
+            qWarning() << "Could not remove the Eclipse Client from the mods folder:" << file.absoluteFilePath();
+        }
+    }
+}
 }  // namespace
 
 QString Aura::clientPack()
@@ -192,6 +204,7 @@ void Aura::updateClientMod(MinecraftInstance* instance, std::function<void()> ca
         if (callback) callback();
         return;
     }
+    removeClientsFromMods(instance);
 
     auto* reply = APPLICATION->network()->get(createRequest(QUrl(QString::fromLatin1(Aura::CLIENT_UPDATE_URL))));
     QObject::connect(reply, &QNetworkReply::finished, APPLICATION, [reply, instance, callback] {
@@ -251,9 +264,7 @@ void Aura::updateClientMod(MinecraftInstance* instance, std::function<void()> ca
 
 void Aura::removeInstalledClientMod(MinecraftInstance* instance)
 {
-    if (!instance) return;
-    const auto mod = installedMod(instance);
-    if (mod.isFile() && mod.fileName().startsWith("eclipseclient-") && !mod.fileName().startsWith("eclipseclient-loader-")) {
-        QFile::remove(mod.absoluteFilePath());
+    if (instance) {
+        removeClientsFromMods(instance);
     }
 }

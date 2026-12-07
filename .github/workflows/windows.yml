@@ -9,9 +9,10 @@ on:
         type: string
         required: true
       client:
-        description: Release of eclipse-launcher-releases whose ECLIPSE Client goes in, like 1.0.0
+        description: Release of eclipse-launcher-releases whose ECLIPSE Client pack goes in, like 1.0.0. Empty for none.
         type: string
-        required: true
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -36,11 +37,12 @@ jobs:
           qt-version: 6.11.2
 
       - name: ECLIPSE Client
+        if: inputs.client != ''
         env:
           CLIENT: ${{ inputs.client }}
         run: |
           [[ "$CLIENT" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          base="https://github.com/ECLIPSE-beep/eclipse-launcher-releases/releases/download/v$CLIENT"
+          base="https://github.com/Eclipse-laucher/eclipse-launcher-releases/releases/download/v$CLIENT"
           mkdir client
           curl -fsSL -o "client/eclipse-client-$CLIENT.mrpack" "$base/eclipse-client-$CLIENT.mrpack"
           curl -fsSL -o client/SHA256SUMS "$base/SHA256SUMS"
@@ -53,8 +55,10 @@ jobs:
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "$VERSION" > ECLIPSE_VERSION
+          pack=""
+          [ ! -f client/eclipse-client.mrpack ] || pack="$(cygpath -m "$PWD/client/eclipse-client.mrpack")"
           cmake --preset default -D VCPKG_HOST_TRIPLET="$VCPKG_TRIPLET" -D VCPKG_TARGET_TRIPLET="$VCPKG_TRIPLET" -D BUILD_TESTING=OFF -D ENABLE_LTO=OFF \
-            -D ECLIPSE_CLIENT_PACK="$(cygpath -m "$PWD/client/eclipse-client.mrpack")"
+            -D ECLIPSE_CLIENT_PACK="$pack"
           cmake --build --preset default --config Release
 
       - name: Package
@@ -65,7 +69,7 @@ jobs:
           name="eclipse-launcher-$VERSION-windows-x86_64"
           cmake --install build --config Release
           find install -type f | sort
-          [ -f install/jars/eclipse-client.mrpack ]
+          [ -z "${{ inputs.client }}" ] || [ -f install/jars/eclipse-client.mrpack ]
 
           curl -fsSL -o NScurl.zip https://github.com/negrutiu/nsis-nscurl/releases/download/v24.9.26.122/NScurl.zip
           echo "$NSCURL_SHA256  NScurl.zip" | sha256sum -c

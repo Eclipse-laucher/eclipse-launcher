@@ -2,7 +2,7 @@
 
 Launcher de Minecraft para Linux e Windows, com o ECLIPSE Client incluído.
 
-[Baixar a última versão](https://github.com/ECLIPSE-beep/eclipse-launcher-releases/releases/latest)
+[Baixar a última versão](https://github.com/Eclipse-laucher/eclipse-launcher-releases/releases/latest)
 
 > O ECLIPSE Launcher vem do código do [Prism Launcher](https://prismlauncher.org), mas não é o Prism Launcher: não é feito, apoiado nem
 > afiliado ao projeto. Se algo der problema aqui, não relate a eles.
@@ -47,7 +47,7 @@ A lista de servidores é compartilhada: cada instância recebe os servidores que
 
 ```sh
 sudo pacman -S --needed base-devel cmake ninja extra-cmake-modules qt6-base qt6-svg qt6-networkauth qt6-5compat qt6-imageformats cmark libarchive qrencode tomlplusplus jdk17-openjdk
-git clone --recurse-submodules https://github.com/ECLIPSE-beep/eclipse-launcher.git
+git clone --recurse-submodules https://github.com/Eclipse-laucher/eclipse-launcher.git
 cd eclipse-launcher
 JAVA_HOME=/usr/lib/jvm/java-17-openjdk cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
 ninja -C build

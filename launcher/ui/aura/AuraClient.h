@@ -16,10 +16,11 @@ QString clientGameVersion();
 MinecraftInstance* clientInstance();
 /// Replaces older versions of the client mod. Everything else in the instances belongs to the player.
 void updateClientMods();
-/// Downloads/installs the latest temporary client mod, then invokes the callback on every outcome.
+/// Before a launch: installs the latest loader, which loads the client in the game, and takes old copies of the
+/// client out of the mods folder. Then invokes the callback on every outcome.
 void updateClientMod(MinecraftInstance* instance, std::function<void()> callback);
 /// Removes the temporary Eclipse client mod after Minecraft exits.
 void removeTemporaryClientMod(MinecraftInstance* instance);
-/// Removes the installed Eclipse Client JAR when the feature is disabled.
+/// Removes the Eclipse Client JARs when the feature is disabled.
 void removeInstalledClientMod(MinecraftInstance* instance);
 }  // namespace Aura
