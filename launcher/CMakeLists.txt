@@ -1266,6 +1266,8 @@ target_include_directories(Launcher_logic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/ECLIPSE_VERSION")
 file(STRINGS "${CMAKE_SOURCE_DIR}/ECLIPSE_VERSION" ECLIPSE_VERSION LIMIT_COUNT 1)
 set(ECLIPSE_UPDATE_URL "https://api.github.com/repositories/1477160152/releases/latest" CACHE STRING "URL of the latest release. The ID of the repository stays the same when it or its owner is renamed.")
+set(ECLIPSE_CLIENT_UPDATE_URL "https://api.github.com/repositories/1487595784/releases/latest" CACHE STRING "URL of the latest Eclipse Client loader release.")
+set(ECLIPSE_CLIENT_RELEASE_URL "https://api.github.com/repositories/1487595856/releases/latest" CACHE STRING "URL of the latest standalone Eclipse Client release.")
 configure_file(ui/aura/AuraVersion.h.in "${CMAKE_CURRENT_BINARY_DIR}/AuraVersion.h" @ONLY)
 
 # The ECLIPSE Client is a program of its own, which is only delivered next to the launcher

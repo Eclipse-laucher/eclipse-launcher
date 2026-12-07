@@ -76,6 +76,7 @@ class LaunchController : public Task {
    private:
     void login();
     void launchInstance();
+    void continueLaunchInstance();
     void decideAccount();
     LaunchDecision decideLaunchMode();
     bool askPlayDemo() const;

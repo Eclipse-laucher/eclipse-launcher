@@ -154,7 +154,9 @@ AuraShell::AuraShell(Actions actions, QWidget* instanceView, QWidget* parent) : 
         m_updateButton->show();
     });
     connect(m_updater, &AuraUpdater::restartNeeded, this, [this] { window()->close(); }, Qt::QueuedConnection);
-    QTimer::singleShot(1500, this, &Aura::updateClientMods);
+    if (APPLICATION->settings()->get("EclipseClientEnabled").toBool()) {
+        QTimer::singleShot(1500, this, &Aura::updateClientMods);
+    }
 
     // Pages hold on to the instance, so they have to go before it does
     connect(APPLICATION->instances(), &QAbstractItemModel::rowsAboutToBeRemoved, this, &AuraShell::leaveInstancePages);

@@ -37,6 +37,7 @@
 #include "LaunchController.h"
 #include "Application.h"
 #include "launch/steps/PrintServers.h"
+#include "ui/aura/AuraClient.h"
 #include "minecraft/auth/AccountData.h"
 #include "minecraft/auth/AccountList.h"
 
@@ -369,6 +370,21 @@ bool LaunchController::reauthenticateAccount(const MinecraftAccountPtr& account,
 void LaunchController::launchInstance()
 {
     Q_ASSERT(m_instance != nullptr);
+
+    if (!APPLICATION->settings()->get("EclipseClientEnabled").toBool()) {
+        Aura::removeTemporaryClientMod(m_instance);
+        Aura::removeInstalledClientMod(m_instance);
+        continueLaunchInstance();
+        return;
+    }
+
+    Aura::updateClientMod(m_instance, [this] {
+        continueLaunchInstance();
+    });
+}
+
+void LaunchController::continueLaunchInstance()
+{
     Q_ASSERT(m_session.get() != nullptr);
 
     if (!m_instance->reloadSettings()) {
@@ -467,11 +483,14 @@ void LaunchController::readyForLaunch()
 
 void LaunchController::onSucceeded()
 {
+    Aura::removeTemporaryClientMod(m_instance);
     emitSucceeded();
 }
 
 void LaunchController::onFailed(QString reason)
 {
+    Aura::removeTemporaryClientMod(m_instance);
+
     if (m_instance->settings()->get("ShowConsoleOnError").toBool()) {
         APPLICATION->showInstanceWindow(m_instance, "console");
     }

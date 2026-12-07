@@ -610,6 +610,7 @@ void AuraSettingsPage::createEssentials()
     addChoice(tr("Discord"), tr("Show what you are playing on your Discord profile"), "DiscordRichPresence", tr("On"), tr("Off"));
     addButton(tr("Repair Game"), tr("Clears cached metadata, to download it again"), tr("Repair"), m_repair);
     addButton(tr("Third Party Licenses"), tr("Third-party code and components"), tr("Third Party Licenses"), m_licenses);
+    addChoice(tr("Eclipse Client"), tr("Load the Eclipse standalone client when the game starts"), "EclipseClientEnabled", tr("On"), tr("Off"));
 }
 
 QVBoxLayout* AuraSettingsPage::addCard(const QString& title, const QString& hint)

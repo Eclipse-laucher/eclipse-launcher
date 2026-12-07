@@ -831,6 +831,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("InstRenamingMode", "AskEverytime");
         m_settings->registerSetting("EditInstanceOnDoubleClick", false);
         m_settings->registerSetting("AuraCheckUpdates", true);
+        m_settings->registerSetting("EclipseClientEnabled", true);
         m_settings->registerSetting("SelectedInstance", QString());
 
         // Window state and geometry

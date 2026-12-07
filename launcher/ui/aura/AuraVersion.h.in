@@ -5,4 +5,8 @@ namespace Aura {
 inline constexpr const char* VERSION = "@ECLIPSE_VERSION@";
 /// The latest release, as the GitHub API describes it
 inline constexpr const char* UPDATE_URL = "@ECLIPSE_UPDATE_URL@";
+/// The latest standalone Eclipse Client mod release
+inline constexpr const char* CLIENT_UPDATE_URL = "@ECLIPSE_CLIENT_UPDATE_URL@";
+/// The latest standalone Eclipse Client JAR release
+inline constexpr const char* CLIENT_RELEASE_URL = "@ECLIPSE_CLIENT_RELEASE_URL@";
 }  // namespace Aura
