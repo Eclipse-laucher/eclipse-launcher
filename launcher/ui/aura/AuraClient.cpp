@@ -197,7 +197,7 @@ void Aura::updateClientMod(MinecraftInstance* instance, std::function<void()> ca
     QObject::connect(reply, &QNetworkReply::finished, APPLICATION, [reply, instance, callback] {
         reply->deleteLater();
         if (reply->error() != QNetworkReply::NoError) {
-            qWarning() << "Could not check Eclipse Client update:" << reply->errorString();
+            qWarning() << "Could not check Eclipse Client loader update:" << reply->errorString();
             if (callback) callback();
             return;
         }
@@ -210,7 +210,7 @@ void Aura::updateClientMod(MinecraftInstance* instance, std::function<void()> ca
             const auto asset = value.toObject();
             const auto assetName = asset["name"].toString();
             const auto url = QUrl(asset["browser_download_url"].toString());
-            if (assetName.startsWith("eclipseclient-") && assetName.endsWith(".jar") && url.scheme() == "https") {
+            if (assetName.startsWith("eclipseclient-loader-") && assetName.endsWith(".jar") && url.scheme() == "https") {
                 name = assetName;
                 downloadUrl = url;
                 const auto digest = asset["digest"].toString();
@@ -231,9 +231,15 @@ void Aura::updateClientMod(MinecraftInstance* instance, std::function<void()> ca
                 if (data.size() <= s_maxClientJar) {
                     const auto actual = QString::fromLatin1(QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex());
                     if (sha256.isEmpty() || actual == sha256) {
+                        const auto mods = QDir(instance->modsRoot());
+                        for (const auto& old : mods.entryInfoList({ "eclipseclient-loader-*.jar", "eclipseclient-loader-*.jar.disabled" }, QDir::Files)) {
+                            if (old.fileName() != name && old.fileName() != name + ".disabled") QFile::remove(old.absoluteFilePath());
+                        }
                         const auto target = FS::PathCombine(instance->modsRoot(), name);
-                        if (!FS::write(target, data)) {
-                            qWarning() << "Could not install temporary Eclipse Client mod:" << target;
+                        if (FS::write(target, data)) {
+                            qDebug() << "Installed Eclipse Client loader" << name;
+                        } else {
+                            qWarning() << "Could not install Eclipse Client loader" << target;
                         }
                     }
                 }
