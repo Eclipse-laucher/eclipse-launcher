@@ -312,6 +312,9 @@ async fn run(options: Options) -> Result<i32> {
     minecraft.instance_path = instance;
     minecraft.persistent_dir = Some(home);
     if let Some(natives) = &options.natives {
+        // Newer versions extract their natives elsewhere, and the launcher never makes this folder
+        std::fs::create_dir_all(natives)
+            .with_context(|| format!("creating natives directory {}", natives.display()))?;
         minecraft.natives_path = canonicalize(natives)?;
     }
     if let Some(assets) = &options.assets {
