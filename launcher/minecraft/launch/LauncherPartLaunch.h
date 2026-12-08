@@ -20,6 +20,7 @@
 #include <minecraft/auth/AuthSession.h>
 
 #include "MinecraftTarget.h"
+#include "EclipseAccountBridge.h"
 
 class LauncherPartLaunch : public LaunchStep {
     Q_OBJECT
@@ -45,6 +46,8 @@ class LauncherPartLaunch : public LaunchStep {
     AuthSessionPtr m_session;
     QString m_launchScript;
     MinecraftTarget::Ptr m_targetToJoin;
+    /// Account switching for the ECLIPSE Client, while the game runs
+    EclipseAccountBridge m_accounts;
 
     bool mayProceed = false;
 };

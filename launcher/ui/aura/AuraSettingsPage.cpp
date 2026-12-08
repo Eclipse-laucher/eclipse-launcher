@@ -21,6 +21,7 @@
 #include <QSlider>
 #include <QStyle>
 #include <QStyleOptionFrame>
+#include <QFileDialog>
 #include <QVBoxLayout>
 #include <utility>
 
@@ -29,6 +30,7 @@
 #include "HardwareInfo.h"
 #include "settings/SettingsObject.h"
 #include "translations/TranslationsModel.h"
+#include "minecraft/launch/SandboxLaunch.h"
 #include "ui/pages/BasePage.h"
 #include "ui/pages/BasePageProvider.h"
 #include "ui/themes/AuraTheme.h"
@@ -36,6 +38,9 @@
 #include "ui/widgets/PageContainer.h"
 
 namespace {
+/// The chip of the sandbox cards; not a page of the regular settings
+const QString s_sandboxPage = "aura-sandbox";
+
 /// Wheel scrolls the page, and does not change values by accident
 template <typename Control>
 class NoWheel : public Control {
@@ -439,6 +444,7 @@ void AuraSettingsPage::createChips()
         m_pageIds.append(id);
     };
     add({});
+    add(s_sandboxPage);
     for (const auto& [id, name] : pageNames(false)) {
         add(id);
     }
@@ -458,9 +464,14 @@ void AuraSettingsPage::showPage(const QString& id)
     if (!m_pageIds.contains(id)) {
         return;
     }
-    if (id.isEmpty()) {
-        if (m_container && save(true)) {
-            createEssentials();
+    if (id.isEmpty() || id == s_sandboxPage) {
+        if (!m_container || save(true)) {
+            const bool changed = m_cardsPage != id || !m_essentials;
+            m_cardsPage = id;
+            if (changed) {
+                removeEssentials();
+                createEssentials();
+            }
         }
     } else if (m_container) {
         m_container->selectPage(id);
@@ -468,7 +479,7 @@ void AuraSettingsPage::showPage(const QString& id)
         createContainer(id);
     }
     // Pages can refuse to be left
-    checkChip(m_container ? m_container->selectedPage()->id() : QString());
+    checkChip(m_container ? m_container->selectedPage()->id() : m_cardsPage);
     m_saveButton->setVisible(m_container != nullptr);
 }
 
@@ -540,6 +551,7 @@ void AuraSettingsPage::retranslate()
     m_title->setText(tr("SETTINGS"));
     m_saveButton->setText(tr("Save"));
     m_chips->button(0)->setText(tr("Essentials"));
+    m_chips->button(1)->setText(tr("Sandbox"));
     for (const auto& [id, name] : m_container ? pageNames(m_container->getPages()) : pageNames(m_essentials != nullptr)) {
         if (auto* chip = m_chips->button(static_cast<int>(m_pageIds.indexOf(id)))) {
             chip->setText(name);
@@ -594,6 +606,10 @@ void AuraSettingsPage::createEssentials()
     m_essentials = Aura::createScrollArea<QScrollArea>(contents);
     m_layout->addWidget(m_essentials, 1);
 
+    if (m_cardsPage == s_sandboxPage) {
+        addSandbox();
+        return;
+    }
     addMemory();
     addInstanceFolder();
     addJvmArgs();
@@ -799,4 +815,68 @@ void AuraSettingsPage::addLogViewer()
         settings->set("ShowConsoleOnError", index >= 1);
     });
     layout->addWidget(combo, 0, Qt::AlignLeft);
+}
+
+void AuraSettingsPage::addSandbox()
+{
+    QString reason;
+    const bool works = SandboxLaunch::available(&reason);
+    {
+        auto* layout = addCard(tr("Sandbox"),
+                               tr("Runs the game isolated from your computer: mods only see the instance folder, not your "
+                                  "files, browser or launcher accounts"));
+        auto* row = new FlowLayout(16, 8);
+        auto* group = new QButtonGroup(m_essentials);
+        const bool active = APPLICATION->settings()->get("SandboxEnabled").toBool();
+        for (const bool value : { true, false }) {
+            auto* button = new QRadioButton(value ? tr("On") : tr("Off"));
+            button->setObjectName("auraRadio");
+            button->setCursor(Qt::PointingHandCursor);
+            button->setChecked(value == active);
+            group->addButton(button, value ? 1 : 0);
+            row->addWidget(button);
+        }
+        layout->addLayout(row);
+        auto* status = Aura::createLabel(works ? tr("Works on this computer.") : tr("Unavailable: %1").arg(reason), "auraHint");
+        status->setWordWrap(true);
+        layout->addWidget(status);
+        connect(group, &QButtonGroup::idClicked, this, [](int id) { APPLICATION->settings()->set("SandboxEnabled", id == 1); });
+    }
+    addChoice(tr("Internet"), tr("Let the game connect to servers and download skins"), "SandboxNetwork", tr("On"), tr("Off"));
+    addChoice(tr("Downloads Folder"), tr("Let the game read your Downloads folder, to import packs and skins"), "SandboxDownloads",
+              tr("On"), tr("Off"));
+    addChoice(tr("Documents Folder"), tr("Let the game read your Documents folder"), "SandboxDocuments", tr("On"), tr("Off"));
+    {
+        auto* layout = addCard(tr("Shared Folders"), tr("Other folders the game may read and change"));
+        const auto paths = APPLICATION->settings()->get("SandboxExtraPaths").toStringList();
+        auto* list = Aura::createLabel(paths.isEmpty() ? tr("None") : paths.join("\n"), "auraHint");
+        list->setWordWrap(true);
+        list->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        layout->addWidget(list);
+        auto* row = new QHBoxLayout;
+        auto* add = createButton(tr("Add Folder"));
+        connect(add, &QPushButton::clicked, this, [this] {
+            const QString folder = QFileDialog::getExistingDirectory(this, tr("Folder the game may use"));
+            if (folder.isEmpty()) {
+                return;
+            }
+            auto paths = APPLICATION->settings()->get("SandboxExtraPaths").toStringList();
+            if (!paths.contains(folder)) {
+                paths << folder;
+                APPLICATION->settings()->set("SandboxExtraPaths", paths);
+            }
+            rebuildEssentials();
+        });
+        row->addWidget(add);
+        if (!paths.isEmpty()) {
+            auto* clear = createButton(tr("Remove All"));
+            connect(clear, &QPushButton::clicked, this, [this] {
+                APPLICATION->settings()->set("SandboxExtraPaths", QStringList());
+                rebuildEssentials();
+            });
+            row->addWidget(clear);
+        }
+        row->addStretch();
+        layout->addLayout(row);
+    }
 }

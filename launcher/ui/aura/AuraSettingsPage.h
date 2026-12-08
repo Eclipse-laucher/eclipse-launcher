@@ -55,6 +55,7 @@ class AuraSettingsPage : public QWidget {
     void addTheme();
     void addLanguage();
     void addLogViewer();
+    void addSandbox();
 
     QAction* m_repair;
     QAction* m_licenses;
@@ -70,6 +71,8 @@ class AuraSettingsPage : public QWidget {
     /// The regular pages load everything when created, and write all of it when saved. So they only exist while Essentials does not.
     QPointer<PageContainer> m_container;
     QPointer<QScrollArea> m_essentials;
+    /// What the card view shows: Essentials when empty, or the sandbox
+    QString m_cardsPage;
     bool m_saving = false;
     bool m_retranslating = false;
 

@@ -1,0 +1,29 @@
+[package]
+name = "eclipse-sandbox"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95.0"
+license = "GPL-3.0-only"
+description = "Runs the game's Java process inside an OS sandbox for ECLIPSE Launcher"
+publish = false
+
+[[bin]]
+name = "eclipse-sandbox"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0.104"
+dunce = "1.0.5"
+modrinth-sandbox = { path = "vendor/modrinth-sandbox" }
+tokio = { version = "1.54.0", features = ["macros", "rt", "signal"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["env-filter", "fmt", "std"] }
+
+# Standalone workspace, so Cargo doesn't look for one in parent directories.
+[workspace]
+
+[profile.release]
+opt-level = "s"
+strip = true
+lto = true
+panic = "abort"
+codegen-units = 1

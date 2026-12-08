@@ -832,6 +832,12 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("EditInstanceOnDoubleClick", false);
         m_settings->registerSetting("AuraCheckUpdates", true);
         m_settings->registerSetting("EclipseClientEnabled", true);
+        // Runs the game isolated from the rest of the computer, see SandboxLaunch
+        m_settings->registerSetting("SandboxEnabled", false);
+        m_settings->registerSetting("SandboxNetwork", true);
+        m_settings->registerSetting("SandboxDownloads", true);
+        m_settings->registerSetting("SandboxDocuments", false);
+        m_settings->registerSetting("SandboxExtraPaths", QStringList());
         m_settings->registerSetting("SelectedInstance", QString());
 
         // Window state and geometry

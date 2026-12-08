@@ -253,6 +253,10 @@ set(MINECRAFT_SOURCES
     minecraft/launch/ExtractNatives.h
     minecraft/launch/LauncherPartLaunch.cpp
     minecraft/launch/LauncherPartLaunch.h
+    minecraft/launch/SandboxLaunch.cpp
+    minecraft/launch/EclipseAccountBridge.cpp
+    minecraft/launch/EclipseAccountBridge.h
+    minecraft/launch/SandboxLaunch.h
     minecraft/launch/MinecraftTarget.cpp
     minecraft/launch/MinecraftTarget.h
     minecraft/launch/PrintInstanceInfo.cpp
@@ -1424,6 +1428,27 @@ if(CMAKE_CXX_LINKER_SUPPORTS_PDB)
     install(FILES $<TARGET_PDB_FILE:${Launcher_Name}> DESTINATION ${BINARY_DEST_DIR} OPTIONAL)
 endif()
 
+# eclipse-sandbox, which runs the game isolated when the Sandbox setting is on. It is written in Rust.
+find_program(CARGO_EXECUTABLE cargo HINTS "$ENV{HOME}/.cargo/bin" "$ENV{USERPROFILE}/.cargo/bin")
+option(Launcher_BUILD_SANDBOX "Build eclipse-sandbox (needs cargo)" ON)
+if(Launcher_BUILD_SANDBOX AND CARGO_EXECUTABLE AND (WIN32 OR (UNIX AND NOT APPLE)))
+    set(SANDBOX_TARGET_DIR "${CMAKE_BINARY_DIR}/sandbox")
+    set(SANDBOX_BINARY "${SANDBOX_TARGET_DIR}/release/eclipse-sandbox${CMAKE_EXECUTABLE_SUFFIX}")
+    add_custom_target(eclipse_sandbox ALL
+        COMMAND "${CARGO_EXECUTABLE}" build --release --locked
+                --manifest-path "${CMAKE_SOURCE_DIR}/sandbox/Cargo.toml" --target-dir "${SANDBOX_TARGET_DIR}"
+        BYPRODUCTS "${SANDBOX_BINARY}"
+        COMMENT "Building eclipse-sandbox"
+        USES_TERMINAL
+    )
+    # Next to the launcher, where SandboxLaunch looks for it
+    add_custom_command(TARGET eclipse_sandbox POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${SANDBOX_BINARY}" "$<TARGET_FILE_DIR:${Launcher_Name}>")
+    install(PROGRAMS "${SANDBOX_BINARY}" DESTINATION ${BINARY_DEST_DIR} COMPONENT Runtime)
+elseif(Launcher_BUILD_SANDBOX)
+    message(WARNING "eclipse-sandbox is not built: cargo was not found, or the system has no sandbox")
+endif()
+
 if(Launcher_BUILD_UPDATER)
     # Updater
     add_library(prism_updater_logic STATIC ${PRISMUPDATER_SOURCES} ${TASKS_SOURCES})
@@ -1547,6 +1572,10 @@ endif()
 # Set basic compiler warning/error flags for all targets
 get_directory_property(Launcher_TARGETS BUILDSYSTEM_TARGETS)
 foreach(target ${Launcher_TARGETS})
+    get_target_property(target_type ${target} TYPE)
+    if(target_type STREQUAL "UTILITY")
+        continue()
+    endif()
     # TODO: Fix unused parameter warnings (/wd4100, -Wno-unused-parameter, etc)
     if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
         target_compile_options(${target} PRIVATE

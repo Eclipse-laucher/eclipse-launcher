@@ -1,0 +1,30 @@
+This directory is a vendored copy of the `modrinth-sandbox` crate.
+
+Upstream:  https://github.com/modrinth/code/tree/main/packages/modrinth-sandbox
+Commit:    15cea1b9466be02c6302e9adec18b7968f9e8494 (modrinth/code, main, 2026-12-07)
+License:   MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE)
+Copyright: Rinth, Inc. and the modrinth/code contributors
+
+This copy is not affiliated with or endorsed by Modrinth / Rinth, Inc. No
+Modrinth branding assets are included. The crate name `modrinth-sandbox`, Rust
+module/type names and C FFI symbol names are kept unchanged so the code stays
+easy to diff against upstream.
+
+Local changes:
+- Cargo.toml: `workspace = true` dependencies, edition and lints replaced with
+  the concrete values from the upstream workspace Cargo.toml at that commit;
+  only the `rlib` crate type is built; new `agent` feature (off by default).
+- build.rs / src/minecraft.rs: the Java agent (SandboxAgent.jar, built with
+  Gradle) is only built and embedded with the `agent` feature. It is only used
+  by the optional sandbox API service; without the feature, passing
+  `sandbox_api_child` to `setup_minecraft_command` returns an error.
+- agent/obfuscation/mappings.tar.zst (43 MB) removed: it is only an input of
+  agent/obfuscation/generate.py, which regenerates the committed CSV files in
+  agent/src/main/resources. Fetch it from upstream if you need to rerun it.
+- User-visible names: AppContainer name `ModrinthMinecraftSandbox` ->
+  `EclipseMinecraftSandbox` (and its description), agent jar name, thread
+  names, window class, FUSE fs name and $XDG_RUNTIME_DIR entry names now say
+  "Eclipse" instead of "Modrinth".
+- src/default_path_rules.rs: ECLIPSE Launcher's accounts.json is hard-blocked,
+  like PrismLauncher's.
+- src/backend/mod.rs: `SandboxExitStatus::signal()` added (Unix).

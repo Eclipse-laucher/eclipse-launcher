@@ -35,6 +35,8 @@
 
 #include "LauncherPartLaunch.h"
 
+#include <QDir>
+#include <QFileInfo>
 #include <QRegularExpression>
 #include <QStandardPaths>
 
@@ -42,6 +44,7 @@
 #include "FileSystem.h"
 #include "launch/LaunchTask.h"
 #include "minecraft/MinecraftInstance.h"
+#include "minecraft/launch/SandboxLaunch.h"
 
 #if defined(Q_OS_LINUX) && defined(ENABLE_GAMEMODE)
 #include "gamemode_client.h"
@@ -98,7 +101,11 @@ void LauncherPartLaunch::executeTask()
 
     auto javaPath = FS::ResolveExecutable(instance->settings()->get("JavaPath").toString());
 
-    m_process.setProcessEnvironment(instance->createLaunchEnvironment());
+    auto environment = instance->createLaunchEnvironment();
+    if (m_accounts.start()) {
+        m_accounts.addTo(environment);
+    }
+    m_process.setProcessEnvironment(environment);
 
     // make detachable - this will keep the process running even if the object is destroyed
     m_process.setDetachable(true);
@@ -130,6 +137,8 @@ void LauncherPartLaunch::executeTask()
 
     qDebug() << args.join(' ');
 
+    QString program = javaPath;
+    QStringList programArgs = args;
     QString wrapperCommandStr = instance->getWrapperCommand().trimmed();
     if (!wrapperCommandStr.isEmpty()) {
         auto wrapperArgs = m_parent->substituteVariables(wrapperCommandStr);
@@ -142,11 +151,30 @@ void LauncherPartLaunch::executeTask()
             return;
         }
         emit logLine("Wrapper command is:\n" + wrapperCommandStr + "\n\n", MessageLevel::Launcher);
-        args.prepend(javaPath);
-        m_process.start(wrapperCommand, wrapperArgs + args);
-    } else {
-        m_process.start(javaPath, args);
+        program = wrapperCommand;
+        programArgs = wrapperArgs + QStringList{ javaPath } + args;
     }
+
+    if (APPLICATION->settings()->get("SandboxEnabled").toBool()) {
+        QString reason;
+        if (!SandboxLaunch::available(&reason)) {
+            const QString message =
+                tr("The sandbox is on, but it cannot run: %1 Turn it off in Settings, Sandbox, to play without it.").arg(reason);
+            emit logLine(message, MessageLevel::Fatal);
+            emitFailed(message);
+            return;
+        }
+        // The game reads the class path and the whole Java installation, not only the java program
+        QStringList readPaths = classPath;
+        readPaths << QDir::cleanPath(QFileInfo(javaPath).absolutePath() + "/..");
+        programArgs = SandboxLaunch::arguments(instance, readPaths, m_process.processEnvironment(),
+                                               QStringList{ program } + programArgs);
+        program = SandboxLaunch::program();
+        emit logLine(tr("The game runs in the sandbox: it only sees the instance and the folders allowed in Settings, Sandbox.") +
+                         "\n",
+                     MessageLevel::Launcher);
+    }
+    m_process.start(program, programArgs);
 
 #if defined(Q_OS_LINUX) && defined(ENABLE_GAMEMODE)
     if (instance->settings()->get("EnableFeralGamemode").toBool() && APPLICATION->capabilities() & Application::SupportsGameMode) {

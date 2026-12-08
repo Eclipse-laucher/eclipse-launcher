@@ -49,6 +49,13 @@ jobs:
           (cd client && grep " eclipse-client-$CLIENT.mrpack\$" SHA256SUMS | sha256sum -c)
           mv "client/eclipse-client-$CLIENT.mrpack" client/eclipse-client.mrpack
 
+      # eclipse-sandbox is written in Rust and needs a recent compiler
+      - name: Rust
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          cargo --version
+
       - name: Build
         env:
           VERSION: ${{ inputs.version }}
