@@ -1434,8 +1434,13 @@ option(Launcher_BUILD_SANDBOX "Build eclipse-sandbox (needs cargo)" ON)
 if(Launcher_BUILD_SANDBOX AND CARGO_EXECUTABLE AND (WIN32 OR (UNIX AND NOT APPLE)))
     set(SANDBOX_TARGET_DIR "${CMAKE_BINARY_DIR}/sandbox")
     set(SANDBOX_BINARY "${SANDBOX_TARGET_DIR}/release/eclipse-sandbox${CMAKE_EXECUTABLE_SUFFIX}")
+    set(SANDBOX_CARGO_ENV)
+    if(MSVC AND CMAKE_LINKER)
+        # Cargo would call the first link.exe on PATH, which in Git Bash is the Unix one; this is the Visual Studio one
+        set(SANDBOX_CARGO_ENV "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=${CMAKE_LINKER}")
+    endif()
     add_custom_target(eclipse_sandbox ALL
-        COMMAND "${CARGO_EXECUTABLE}" build --release --locked
+        COMMAND "${CMAKE_COMMAND}" -E env ${SANDBOX_CARGO_ENV} "${CARGO_EXECUTABLE}" build --release --locked
                 --manifest-path "${CMAKE_SOURCE_DIR}/sandbox/Cargo.toml" --target-dir "${SANDBOX_TARGET_DIR}"
         BYPRODUCTS "${SANDBOX_BINARY}"
         COMMENT "Building eclipse-sandbox"
