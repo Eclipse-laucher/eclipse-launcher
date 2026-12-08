@@ -52,7 +52,7 @@ MinecraftAccountPtr findAccount(const QString& id)
             return account;
         }
     }
-    return {};
+    return MinecraftAccountPtr();
 }
 }  // namespace
 
