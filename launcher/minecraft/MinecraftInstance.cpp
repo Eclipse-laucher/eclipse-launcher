@@ -597,6 +597,11 @@ QStringList MinecraftInstance::javaArguments()
     // custom args go first. we want to override them if we have our own here.
     args.append(extraArguments());
 
+    // The Eclipse Client loader reads this to download the test versions of the client
+    if (APPLICATION->settings()->get("EclipseClientBeta").toBool()) {
+        args << "-Declipse.client.beta=true";
+    }
+
     // OSX dock icon and name
 #ifdef Q_OS_MACOS
     args << "-Xdock:icon=icon.png";

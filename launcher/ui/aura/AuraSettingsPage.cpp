@@ -627,6 +627,7 @@ void AuraSettingsPage::createEssentials()
     addButton(tr("Repair Game"), tr("Clears cached metadata, to download it again"), tr("Repair"), m_repair);
     addButton(tr("Third Party Licenses"), tr("Third-party code and components"), tr("Third Party Licenses"), m_licenses);
     addChoice(tr("Eclipse Client"), tr("Load the Eclipse standalone client when the game starts"), "EclipseClientEnabled", tr("On"), tr("Off"));
+    addChoice(tr("Eclipse Client Beta"), tr("Load test versions of the Eclipse Client before they are released"), "EclipseClientBeta", tr("On"), tr("Off"));
 }
 
 QVBoxLayout* AuraSettingsPage::addCard(const QString& title, const QString& hint)
